@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mirror VP SDK Demo</title>
+    <link rel="stylesheet" href="mirror-vp.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <style>
+        body {
+            margin: 0;
+            padding: 40px;
+            background: #131418;
+            color: white;
+            font-family: sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .player-wrapper {
+            width: 100%;
+            max-width: 800px;
+            margin-bottom: 20px;
+        }
+        .controls {
+            margin-top: 20px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        button {
+            padding: 10px 20px;
+            cursor: pointer;
+            background: #174085;
+            color: white;
+            border: none;
+            border-radius: 4px;
+        }
+        button:hover {
+            background: #13356F;
+        }
+        #event-log {
+            margin-top: 20px;
+            width: 100%;
+            max-width: 800px;
+            height: 100px;
+            background: #000;
+            padding: 10px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 12px;
+            border: 1px solid #333;
+        }
+    </style>
+</head>
+<body>
+    <h1>Mirror VP SDK Demo</h1>
+    
+    <div class="player-wrapper">
+        <div id="mirror-player"></div>
+    </div>
+
+    <div class="controls">
+        <button onclick="player.play()">Play</button>
+        <button onclick="player.pause()">Pause</button>
+        <button onclick="player.toggle()">Toggle</button>
+        <button onclick="player.mute()">Mute</button>
+        <button onclick="player.unmute()">Unmute</button>
+        <button onclick="player.seek(player.dom.video.currentTime + 10)">Seek +10s</button>
+        <button onclick="player.setVolume(0.5)">Set Vol 50%</button>
+        <button onclick="player.destroy()">Destroy</button>
+    </div>
+
+    <div id="event-log"></div>
+
+    <script src="mirror-vp.js"></script>
+    <script>
+        const log = document.getElementById('event-log');
+        function logger(msg) {
+            const entry = document.createElement('div');
+            entry.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
+            log.prepend(entry);
+        }
+
+        // Initialize Player
+        const player = new MirrorVP('#mirror-player', {
+            src: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
+            autoplay: false,
+            muted: false,
+            poster: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/BigBuckBunny.jpg'
+        });
+
+        // Event Listeners
+        player.on('play', () => logger('Event: Play'));
+        player.on('pause', () => logger('Event: Pause'));
+        player.on('ended', () => logger('Event: Ended'));
+        player.on('timeupdate', (data) => {
+            // logger(`Time: ${data.currentTime.toFixed(2)} / ${data.duration.toFixed(2)}`);
+        });
+
+        window.player = player; // For console testing
+    </script>
+</body>
+</html>
