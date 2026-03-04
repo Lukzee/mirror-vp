@@ -169,7 +169,7 @@ class MirrorVP {
       backwardBtn: container.querySelector('.mvp-backward'),
       forwardBtn: container.querySelector('.mvp-forward'),
       miniPlayerBtn: container.querySelector('.mvp-mini-player'),
-      settingsBtn: container.querySelector('.mvp-setting-btn'),
+      settingsBtn: container.querySelector('.mvp-settings'),
       settingMenu: container.querySelector('.mvp-setting-menu'),
       speedButtons: container.querySelectorAll('.mvp-setting-menu li'),
       theaterBtn: container.querySelector('.mvp-theater-btn'),
