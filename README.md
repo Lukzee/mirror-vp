@@ -29,7 +29,9 @@ const player = new MirrorVP('#player-container', {
   muted: false,
   poster: 'path/to/poster.jpg',
   playbackRates: [0.5, 1, 1.5, 2],
-  defaultPlaybackRate: 1
+  defaultPlaybackRate: 1,
+  preload: 'metadata', // 'auto' (default), 'metadata', or 'none'
+  lazySource: false // set true to attach the source only when play() is called
 });
 
 // Listen to events
@@ -46,6 +48,8 @@ player.seek(30); // Seek to 30 seconds
 `new MirrorVP(target, options)`
 - `target`: CSS selector or DOM element.
 - `options`: Configuration object.
+- `preload`: `'auto'`, `'metadata'`, or `'none'`; defaults to `'auto'` for backwards compatibility.
+- `lazySource`: When `true`, the source is not attached until `play()` is called. Useful with `preload: 'none'` to avoid any speculative media request.
 
 ### Methods
 - `play()`: Start playback.

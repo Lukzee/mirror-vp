@@ -16,9 +16,16 @@ class MirrorVP {
       poster: '',
       playbackRates: [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2],
       defaultPlaybackRate: 1,
-      seekStep: 5
+      seekStep: 5,
+      preload: 'auto',
+      lazySource: false
     }, options);
 
+    this.options.preload = ['none', 'metadata', 'auto'].includes(this.options.preload)
+      ? this.options.preload
+      : 'auto';
+    this.options.lazySource = Boolean(this.options.lazySource);
+    this._sourceActivated = false;
     this.events = {};
     this.state = {
       isPlaying: false,
@@ -49,12 +56,12 @@ class MirrorVP {
   }
 
   _createPlayerHTML() {
-    const { src, poster, playbackRates, defaultPlaybackRate } = this.options;
+    const { poster, playbackRates, defaultPlaybackRate } = this.options;
     
     const html = `
       <div class="mvp-container">
-        <video class="mvp-video-element" disableRemotePlayback ${poster ? `poster="${poster}"` : ''}>
-          <source src="${src}" type="video/mp4">
+        <video class="mvp-video-element" disableRemotePlayback preload="${this.options.preload}">
+          <source class="mvp-source" type="video/mp4">
         </video>
         <span class="mvp-loader"></span>
 
@@ -142,6 +149,14 @@ class MirrorVP {
       </div>
     `;
     this.target.innerHTML = html;
+
+    const video = this.target.querySelector('.mvp-video-element');
+    if (poster) video.poster = poster;
+
+    if (!this.options.lazySource && this.options.src) {
+      this.target.querySelector('.mvp-source').src = this.options.src;
+      this._sourceActivated = true;
+    }
   }
 
   _queryElements() {
@@ -149,6 +164,7 @@ class MirrorVP {
     this.dom = {
       container: container,
       video: container.querySelector('.mvp-video-element'),
+      source: container.querySelector('.mvp-source'),
       loader: container.querySelector('.mvp-loader'),
       mainState: container.querySelector('.mvp-main-state'),
       backwardState: container.querySelector('.mvp-state-backward'),
@@ -178,12 +194,14 @@ class MirrorVP {
   }
 
   _setupInitialState() {
+    this.dom.video.preload = this.options.preload;
     this.dom.video.muted = this.options.muted;
     this.dom.video.playbackRate = this.options.defaultPlaybackRate;
     this.dom.currentVol.style.width = (this.state.volume * 100) + "%";
     
     if (this.options.autoplay) {
       this.dom.video.autoplay = true;
+      if (this.options.lazySource) this._ensureSource();
     }
   }
 
@@ -487,8 +505,23 @@ class MirrorVP {
 
   // --- Public API ---
 
+  _ensureSource() {
+    if (this._sourceActivated || !this.options.src) return;
+
+    this.dom.source.src = this.options.src;
+    this._sourceActivated = true;
+    this.dom.video.load();
+  }
+
   play() {
-    this.dom.video.play();
+    this._ensureSource();
+    const playPromise = this.dom.video.play();
+    if (!playPromise || typeof playPromise.catch !== 'function') return playPromise;
+
+    return playPromise.catch(error => {
+      if (error?.name === 'AbortError') return;
+      throw error;
+    });
   }
 
   pause() {
@@ -505,7 +538,16 @@ class MirrorVP {
   }
 
   setSource(src) {
-    this.dom.video.src = src;
+    this.options.src = src || '';
+    this._sourceActivated = false;
+    this.dom.source.removeAttribute('src');
+    this.dom.video.removeAttribute('src');
+
+    if (!this.options.lazySource && this.options.src) {
+      this.dom.source.src = this.options.src;
+      this._sourceActivated = true;
+    }
+
     this.dom.video.load();
   }
 
